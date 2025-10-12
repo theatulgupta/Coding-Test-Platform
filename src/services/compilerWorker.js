@@ -13,84 +13,127 @@ if (!fs.existsSync(submissionDir)) {
 
 const testCases = {
   1: [
+    { input: { list: [] }, expected: "[]", points: 3 },
+    { input: { list: [1] }, expected: "[1]", points: 3 },
+    { input: { list: [1, 2] }, expected: "[2,1]", points: 3 },
+    { input: { list: [1, 2, 3] }, expected: "[3,2,1]", points: 3 },
+    { input: { list: [1, 2, 3, 4, 5] }, expected: "[5,4,3,2,1]", points: 3 },
+    { input: { list: [5, 4, 3, 2, 1] }, expected: "[1,2,3,4,5]", points: 2 },
+    { input: { list: [-3, -2, -1, 0] }, expected: "[0,-1,-2,-3]", points: 2 },
+    { input: { list: [7, 7, 7] }, expected: "[7,7,7]", points: 2 },
     {
-      input: [[1, 3, 5, 7, 9, 12], 9],
-      expected: "4",
-      points: 5,
+      input: { list: [1, 3, 5, 7, 9, 11] },
+      expected: "[11,9,7,5,3,1]",
+      points: 2,
     },
     {
-      input: [[2, 4, 6, 8, 10], 5],
-      expected: "-1",
-      points: 5,
-    },
-    {
-      input: [[0, 1, 2, 3, 4, 5], 0],
-      expected: "0",
-      points: 5,
-    },
-    {
-      input: [[-5, -3, -1, 0, 2], -1],
-      expected: "2",
-      points: 5,
-    },
-    {
-      input: [[100], 100],
-      expected: "0",
-      points: 5,
+      input: { list: [2, 4, 6, 8, 10, 12, 14, 16] },
+      expected: "[16,14,12,10,8,6,4,2]",
+      points: 2,
     },
   ],
   2: [
     {
-      input: [[1, 2, 3, 4]],
-      expected: "10",
-      points: 5,
+      input: { list1: [], list2: [] },
+      expected: "[]",
+      points: 3,
     },
     {
-      input: [[]],
-      expected: "0",
-      points: 5,
+      input: { list1: [], list2: [0] },
+      expected: "[0]",
+      points: 3,
     },
     {
-      input: [[100, 200, 300]],
-      expected: "600",
-      points: 5,
+      input: { list1: [1, 2, 4], list2: [1, 3, 4] },
+      expected: "[1,1,2,3,4,4]",
+      points: 3,
     },
     {
-      input: [[-5, 5]],
-      expected: "0",
-      points: 5,
+      input: { list1: [-3, -1, 2, 5], list2: [-2, 0, 0, 7] },
+      expected: "[-3,-2,-1,0,0,2,5,7]",
+      points: 3,
     },
     {
-      input: [[1]],
-      expected: "1",
-      points: 5,
+      input: { list1: [2, 4, 6], list2: [1, 3, 5, 7] },
+      expected: "[1,2,3,4,5,6,7]",
+      points: 3,
+    },
+    {
+      input: { list1: [1, 1, 1], list2: [1, 1] },
+      expected: "[1,1,1,1,1]",
+      points: 2,
+    },
+    {
+      input: { list1: [-5], list2: [-10, -5, 0, 5] },
+      expected: "[-10,-5,-5,0,5]",
+      points: 2,
+    },
+    {
+      input: { list1: [0, 2, 2, 2], list2: [1, 1, 1, 3] },
+      expected: "[0,1,1,1,2,2,2,3]",
+      points: 2,
+    },
+    {
+      input: { list1: [5, 10], list2: [] },
+      expected: "[5,10]",
+      points: 2,
+    },
+    {
+      input: { list1: [-2, -1, 1, 4], list2: [-3, 0, 2, 3, 5] },
+      expected: "[-3,-2,-1,0,1,2,3,4,5]",
+      points: 2,
     },
   ],
   3: [
     {
-      input: [[1, 2, 4, 7, 11], 13],
-      expected: "[1,4]",
-      points: 5,
-    },
-    {
-      input: [[1, 2, 3, 4], 8],
+      input: { list: [1], n: 1 },
       expected: "[]",
-      points: 5,
+      points: 3,
     },
     {
-      input: [[-2, 0, 1, 3, 5], 3],
-      expected: "[0,4]",
-      points: 5,
+      input: { list: [1, 2], n: 1 },
+      expected: "[1]",
+      points: 3,
     },
     {
-      input: [[0, 1, 2, 3, 4, 5], 6],
-      expected: "[1,5]",
-      points: 5,
+      input: { list: [1, 2], n: 2 },
+      expected: "[2]",
+      points: 3,
     },
     {
-      input: [[10, 12, 14, 16, 18], 22],
-      expected: "[0,1]",
-      points: 5,
+      input: { list: [1, 2, 3, 4, 5], n: 2 },
+      expected: "[1,2,3,5]",
+      points: 3,
+    },
+    {
+      input: { list: [1, 2, 3, 4, 5], n: 5 },
+      expected: "[2,3,4,5]",
+      points: 3,
+    },
+    {
+      input: { list: [10, 20, 30, 40, 50, 60], n: 3 },
+      expected: "[10,20,30,50,60]",
+      points: 2,
+    },
+    {
+      input: { list: [7, 7, 7, 7], n: 2 },
+      expected: "[7,7,7]",
+      points: 2,
+    },
+    {
+      input: { list: [-3, -2, -1, 0, 1], n: 4 },
+      expected: "[-3,-1,0,1]",
+      points: 2,
+    },
+    {
+      input: { list: [1, 2, 3], n: 3 },
+      expected: "[2,3]",
+      points: 2,
+    },
+    {
+      input: { list: [5, 1, 5, 1, 5, 1], n: 1 },
+      expected: "[5,1,5,1,5]",
+      points: 2,
     },
   ],
 };
@@ -104,109 +147,133 @@ const limitedTestCases = {
 function createFullCode(qNum, studentCode) {
   const headers = `#include <iostream>
 #include <vector>
-#include <algorithm>
-#include <cassert>
-#include <set>
-#include <map>
-#include <unordered_map>
-#include <unordered_set>
+#include <string>
+#include <sstream>
 using namespace std;
 
-void printArray(const vector<int>& arr) {
-    cout << "[";
-    for (int i = 0; i < arr.size(); i++) {
-        cout << arr[i];
-        if (i < arr.size() - 1) cout << ",";
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+ListNode* buildList(const vector<int>& vals) {
+    ListNode dummy(0);
+    ListNode* cur = &dummy;
+    for (int v : vals) {
+        cur->next = new ListNode(v);
+        cur = cur->next;
     }
-    cout << "]";
+    return dummy.next;
+}
+
+vector<int> toVector(ListNode* head) {
+    vector<int> out;
+    while (head) {
+        out.push_back(head->val);
+        head = head->next;
+    }
+    return out;
+}
+
+string listToString(ListNode* head) {
+    vector<int> vals = toVector(head);
+    string result = "[";
+    for (size_t i = 0; i < vals.size(); ++i) {
+        if (i) result += ",";
+        result += to_string(vals[i]);
+    }
+    result += "]";
+    return result;
+}
+
+void freeList(ListNode* head) {
+    while (head) {
+        ListNode* next = head->next;
+        delete head;
+        head = next;
+    }
 }`;
 
   let mainFn = "";
   if (qNum === 1) {
     mainFn = `int main() {
-    // Test Case 1: Binary Search
-    vector<int> nums1 = {1,3,5,7,9,12};
-    cout << binarySearch(nums1, 9) << endl;
-    
-    // Test Case 2: Binary Search
-    vector<int> nums2 = {2,4,6,8,10};
-    cout << binarySearch(nums2, 5) << endl;
-    
-    // Test Case 3: Binary Search
-    vector<int> nums3 = {0,1,2,3,4,5};
-    cout << binarySearch(nums3, 0) << endl;
-    
-    // Test Case 4: Binary Search
-    vector<int> nums4 = {-5,-3,-1,0,2};
-    cout << binarySearch(nums4, -1) << endl;
-    
-    // Test Case 5: Binary Search
-    vector<int> nums5 = {100};
-    cout << binarySearch(nums5, 100) << endl;
-    
+    vector<vector<int>> tests = {
+        {},
+        {1},
+        {1,2},
+        {1,2,3},
+        {1,2,3,4,5},
+        {5,4,3,2,1},
+        {-3,-2,-1,0},
+        {7,7,7},
+        {1,3,5,7,9,11},
+        {2,4,6,8,10,12,14,16}
+    };
+
+    for (const auto& vals : tests) {
+        ListNode* head = buildList(vals);
+        ListNode* result = reverseList(head);
+        cout << listToString(result) << "\\n";
+        freeList(result);
+    }
     return 0;
 }`;
   } else if (qNum === 2) {
     mainFn = `int main() {
-    // Test Case 1: Recursive Array Sum
-    vector<int> nums1 = {1,2,3,4};
-    cout << recursiveArraySum(nums1) << endl;
-    
-    // Test Case 2: Recursive Array Sum
-    vector<int> nums2 = {};
-    cout << recursiveArraySum(nums2) << endl;
-    
-    // Test Case 3: Recursive Array Sum
-    vector<int> nums3 = {100,200,300};
-    cout << recursiveArraySum(nums3) << endl;
-    
-    // Test Case 4: Recursive Array Sum
-    vector<int> nums4 = {-5,5};
-    cout << recursiveArraySum(nums4) << endl;
-    
-    // Test Case 5: Recursive Array Sum
-    vector<int> nums5 = {1};
-    cout << recursiveArraySum(nums5) << endl;
-    
+    vector<pair<vector<int>, vector<int>>> tests = {
+        {{}, {}},
+        {{}, {0}},
+        {{1,2,4}, {1,3,4}},
+        {{-3,-1,2,5}, {-2,0,0,7}},
+        {{2,4,6}, {1,3,5,7}},
+        {{1,1,1}, {1,1}},
+        {{-5}, {-10,-5,0,5}},
+        {{0,2,2,2}, {1,1,1,3}},
+        {{5,10}, {}},
+        {{-2,-1,1,4}, {-3,0,2,3,5}}
+    };
+
+    for (const auto& tc : tests) {
+        ListNode* list1 = buildList(tc.first);
+        ListNode* list2 = buildList(tc.second);
+        ListNode* merged = mergeTwoLists(list1, list2);
+        cout << listToString(merged) << "\\n";
+        freeList(merged);
+    }
     return 0;
 }`;
   } else if (qNum === 3) {
     mainFn = `int main() {
-    // Test Case 1: Two Sum Indices
-    vector<int> nums1 = {1,2,4,7,11};
-    vector<int> result1 = twoSumIndices(nums1, 13);
-    printArray(result1);
-    cout << endl;
-    
-    // Test Case 2: Two Sum Indices
-    vector<int> nums2 = {1,2,3,4};
-    vector<int> result2 = twoSumIndices(nums2, 8);
-    printArray(result2);
-    cout << endl;
-    
-    // Test Case 3: Two Sum Indices
-    vector<int> nums3 = {-2,0,1,3,5};
-    vector<int> result3 = twoSumIndices(nums3, 3);
-    printArray(result3);
-    cout << endl;
-    
-    // Test Case 4: Two Sum Indices
-    vector<int> nums4 = {0,1,2,3,4,5};
-    vector<int> result4 = twoSumIndices(nums4, 6);
-    printArray(result4);
-    cout << endl;
-    
-    // Test Case 5: Two Sum Indices
-    vector<int> nums5 = {10,12,14,16,18};
-    vector<int> result5 = twoSumIndices(nums5, 22);
-    printArray(result5);
-    cout << endl;
-    
+    struct CaseData { vector<int> vals; int n; };
+    vector<CaseData> tests = {
+        {{1}, 1},
+        {{1,2}, 1},
+        {{1,2}, 2},
+        {{1,2,3,4,5}, 2},
+        {{1,2,3,4,5}, 5},
+        {{10,20,30,40,50,60}, 3},
+        {{7,7,7,7}, 2},
+        {{-3,-2,-1,0,1}, 4},
+        {{1,2,3}, 3},
+        {{5,1,5,1,5,1}, 1}
+    };
+
+    for (const auto& tc : tests) {
+        ListNode* head = buildList(tc.vals);
+        ListNode* result = removeNthFromEnd(head, tc.n);
+        cout << listToString(result) << "\\n";
+        freeList(result);
+    }
     return 0;
 }`;
   }
 
-  return `${headers}\n\n${studentCode}\n\n${mainFn}`;
+  return `${headers}
+
+${studentCode}
+
+${mainFn}`;
 }
 
 function evaluateOutput(qNum, stdout, tests) {

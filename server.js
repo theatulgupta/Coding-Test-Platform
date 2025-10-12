@@ -1,7 +1,9 @@
 const express = require("express");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const rateLimit = require("express-rate-limit");
+const { ipKeyGenerator } = require("express-rate-limit");
 const cluster = require("cluster");
 const os = require("os");
 const db = require("./database");
@@ -55,8 +57,12 @@ const DISABLE_SUBMISSION_LIMIT = /^true$/i.test(
 const submissionLimiter = rateLimit({
   windowMs: SUBMISSION_LIMIT_WINDOW_MS,
   limit: SUBMISSION_LIMIT,
-  keyGenerator: (req) =>
-    (req.body && req.body.rollNumber) || req.headers["x-roll-number"] || req.ip,
+  keyGenerator: (req) => {
+    const rn =
+      (req.body && req.body.rollNumber) || req.headers["x-roll-number"];
+    if (rn) return String(rn).trim();
+    return ipKeyGenerator(req);
+  },
   skipFailedRequests: true, // don't count 4xx/5xx (e.g., duplicate) towards the limit
   message: { error: "Too many submission attempts" },
   standardHeaders: false,
@@ -66,6 +72,73 @@ const submissionLimiter = rateLimit({
 const maybeSubmissionLimiter = DISABLE_SUBMISSION_LIMIT
   ? (req, res, next) => next()
   : submissionLimiter;
+
+// --- Exam Time Enforcement Config ---
+const EXAM_DURATION_MINUTES = parseInt(
+  process.env.EXAM_DURATION_MINUTES || "45",
+  10
+);
+const EXAM_DURATION_MS = EXAM_DURATION_MINUTES * 60 * 1000;
+const EXAM_ENFORCE_TIME = !/^false$/i.test(
+  process.env.EXAM_ENFORCE_TIME || "true"
+);
+const EXAM_SECRET =
+  process.env.EXAM_SECRET ||
+  (process.env.NODE_ENV === "production"
+    ? (() => {
+        console.warn(
+          "⚠️ Using ephemeral EXAM_SECRET; set EXAM_SECRET in env for stable tokens across restarts."
+        );
+        return crypto.randomBytes(32).toString("hex");
+      })()
+    : "dev-secret-change-me");
+
+function base64url(input) {
+  return Buffer.from(input)
+    .toString("base64")
+    .replace(/=/g, "")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_");
+}
+
+function signStartToken(payload) {
+  const header = { alg: "HS256", typ: "JWT" };
+  const h = base64url(JSON.stringify(header));
+  const p = base64url(JSON.stringify(payload));
+  const data = `${h}.${p}`;
+  const sig = crypto
+    .createHmac("sha256", EXAM_SECRET)
+    .update(data)
+    .digest("base64")
+    .replace(/=/g, "")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_");
+  return `${data}.${sig}`;
+}
+
+function verifyStartToken(token) {
+  if (!token || typeof token !== "string" || token.split(".").length !== 3) {
+    throw new Error("Invalid token format");
+  }
+  const [h, p, s] = token.split(".");
+  const data = `${h}.${p}`;
+  const expected = crypto
+    .createHmac("sha256", EXAM_SECRET)
+    .update(data)
+    .digest("base64")
+    .replace(/=/g, "")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_");
+  if (!crypto.timingSafeEqual(Buffer.from(s), Buffer.from(expected))) {
+    throw new Error("Invalid token signature");
+  }
+  try {
+    const payload = JSON.parse(Buffer.from(p, "base64").toString("utf8"));
+    return payload;
+  } catch {
+    throw new Error("Invalid token payload");
+  }
+}
 
 // --- Crash Guards ---
 process.on("uncaughtException", (err) => {
@@ -190,11 +263,40 @@ try {
 
 // --- API Endpoints ---
 
+// Start exam: issues a signed token with start timestamp
+app.post("/api/start-exam", async (req, res) => {
+  try {
+    const { rollNumber } = req.body || {};
+    if (!rollNumber || !rollNumber.match(/^25MCS[AS]\d{2}$/)) {
+      return res.status(400).json({ error: "Invalid roll number format" });
+    }
+
+    // Prevent issuing token if already submitted
+    const existingSubmission = await db.checkExistingSubmission(rollNumber);
+    if (existingSubmission) {
+      return res.status(409).json({
+        error: "Already submitted",
+        details: "This student has already submitted",
+      });
+    }
+
+    const issuedAt = Date.now();
+    const payload = { rollNumber, iat: issuedAt };
+    const token = signStartToken(payload);
+    return res
+      .status(201)
+      .json({ token, issuedAt, expiresInMs: EXAM_DURATION_MS });
+  } catch (err) {
+    console.error("/api/start-exam error:", err.message);
+    return res.status(500).json({ error: "Failed to start exam" });
+  }
+});
+
 // Auto-grading function for coding questions
 async function autoGrade(studentName, answers) {
   const results = {};
   let totalScore = 0;
-  const maxScore = 75; // 25+25+25 points distributed across 3 questions
+  const maxScore = 75; // Total maxScore enforced to 75
 
   for (let questionNumber = 1; questionNumber <= 3; questionNumber++) {
     const code = answers[questionNumber];
@@ -225,7 +327,7 @@ async function autoGrade(studentName, answers) {
       );
       results[questionNumber] = {
         score: 0,
-        maxScore: questionNumber === 3 ? 34 : 33,
+        maxScore: 25, // Fixed per-question error maxScore to 25
         tests: [],
         message: "Compilation/Runtime Error: " + error.message,
       };
@@ -250,6 +352,7 @@ app.post("/api/submit", maybeSubmissionLimiter, async (req, res) => {
     answers,
     mcqAnswers: studentMCQAnswers,
     tabSwitchCount,
+    startToken,
   } = req.body;
 
   if (!name || name.trim() === "") {
@@ -267,6 +370,36 @@ app.post("/api/submit", maybeSubmissionLimiter, async (req, res) => {
   }
 
   try {
+    // Enforce exam time if enabled
+    if (EXAM_ENFORCE_TIME) {
+      if (!startToken) {
+        return res
+          .status(400)
+          .json({ error: "Exam not started", details: "Missing start token" });
+      }
+      try {
+        const payload = verifyStartToken(startToken);
+        if (!payload || payload.rollNumber !== rollNumber) {
+          return res
+            .status(403)
+            .json({ error: "Invalid token", details: "Roll number mismatch" });
+        }
+        const age = Date.now() - (payload.iat || 0);
+        if (age < 0 || age > EXAM_DURATION_MS) {
+          return res
+            .status(403)
+            .json({
+              error: "Time limit exceeded",
+              details: `Exam duration (${EXAM_DURATION_MINUTES} min) has passed`,
+            });
+        }
+      } catch (tokenErr) {
+        return res
+          .status(400)
+          .json({ error: "Invalid start token", details: tokenErr.message });
+      }
+    }
+
     // Check for duplicate submission efficiently
     const existingSubmission = await db.checkExistingSubmission(rollNumber);
     if (existingSubmission) {
@@ -294,34 +427,19 @@ app.post("/api/submit", maybeSubmissionLimiter, async (req, res) => {
         ])
       : {
           totalScore: 0,
-          maxScore: 100,
+          maxScore: 75, // Enforced total maxScore to 75
           results: {},
         };
-
-    // Calculate optimization bonus
-    let optimizationBonus = 0;
-    let avgOptimization = 0;
-    if (codingResult.results) {
-      const optimizationScores = Object.values(codingResult.results)
-        .map((r) => r.optimizationScore || 100)
-        .filter((s) => s > 0);
-      if (optimizationScores.length > 0) {
-        avgOptimization =
-          optimizationScores.reduce((a, b) => a + b, 0) /
-          optimizationScores.length;
-        optimizationBonus = Math.floor(avgOptimization / 10); // 0-10 bonus points
-      }
-    }
 
     const finalResult = {
       name,
       rollNumber,
-      totalScore: codingResult.totalScore + optimizationBonus,
-      maxScore: codingResult.maxScore + 10, // Include optimization bonus in max
+      totalScore: codingResult.totalScore, // Removed optimization bonus from final scoring
+      maxScore: codingResult.maxScore, // Corrected maxScore to not include optimization bonus
       codingScore: codingResult.totalScore,
       codingMaxScore: codingResult.maxScore,
-      optimizationScore: avgOptimization,
-      optimizationBonus: optimizationBonus,
+      optimizationScore: 0,
+      optimizationBonus: 0,
       mcqScore: 0,
       mcqMaxScore: 0,
       results: codingResult.results,

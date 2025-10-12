@@ -115,8 +115,9 @@ npm run db-status
    ```bash
    npm run clear-db
    ```
-   
+
    ⚠️ **Important**: This only clears the database. For completely fresh exams, ask students to:
+
    - Use incognito/private browsing mode, OR
    - Access exam with `?fresh=true` parameter: `http://localhost:3000/?fresh=true`
 
@@ -188,11 +189,11 @@ const students = {
 
 ### Programming Questions
 
-The assessment includes three algorithmic programming challenges:
+The assessment includes three classic linked-list programming challenges:
 
-1. **Find the Second Largest Element** - Array manipulation and sorting
-2. **Count Greater Elements than All Previous** - Array traversal and optimization
-3. **Row with Maximum 1s in 2D Vector** - Matrix operations and counting
+1. **Reverse Linked List** – In-place reversal with O(1) extra space
+2. **Merge Two Sorted Lists** – Dummy-node two-pointer merge in O(n + m)
+3. **Remove Nth Node From End** – Single-pass two-pointer deletion
 
 Test cases and grading logic are defined in `src/services/compilerWorker.js`.
 

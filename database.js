@@ -31,29 +31,55 @@ const createTable = () => {
         tabSwitchCount INTEGER DEFAULT 0,
         timestamp TEXT NOT NULL
     );`;
-  
+
   // Optimize database for high concurrency
   db.run("PRAGMA journal_mode = WAL");
   db.run("PRAGMA synchronous = NORMAL");
   db.run("PRAGMA cache_size = 10000");
   db.run("PRAGMA temp_store = memory");
-  
+
   db.run(createTableSql, (err) => {
     if (err) {
       console.error("Error creating table", err.message);
     } else {
       console.log("Results table optimized for high load.");
       // Create index for faster lookups
-      db.run("CREATE INDEX IF NOT EXISTS idx_rollNumber ON results(rollNumber)", () => {});
-      db.run("CREATE INDEX IF NOT EXISTS idx_timestamp ON results(timestamp)", () => {});
+      db.run(
+        "CREATE INDEX IF NOT EXISTS idx_rollNumber ON results(rollNumber)",
+        () => {}
+      );
+      db.run(
+        "CREATE INDEX IF NOT EXISTS idx_timestamp ON results(timestamp)",
+        () => {}
+      );
       db.run("ALTER TABLE results ADD COLUMN submittedCode TEXT", (err) => {
         if (err && !err.message.includes("duplicate column name")) {
           console.error("Error adding submittedCode column:", err.message);
         }
       });
-      db.run("ALTER TABLE results ADD COLUMN tabSwitchCount INTEGER DEFAULT 0", (err) => {
-        if (err && !err.message.includes("duplicate column name")) {
-          console.error("Error adding tabSwitchCount column:", err.message);
+      db.run(
+        "ALTER TABLE results ADD COLUMN tabSwitchCount INTEGER DEFAULT 0",
+        (err) => {
+          if (err && !err.message.includes("duplicate column name")) {
+            console.error("Error adding tabSwitchCount column:", err.message);
+          }
+        }
+      );
+      // One-time migration: normalize historical scores to remove optimization bonus
+      const normalizeSql = `
+        UPDATE results
+        SET 
+          totalScore = COALESCE(codingScore, totalScore),
+          maxScore = COALESCE(codingMaxScore, 75),
+          percentage = CASE WHEN COALESCE(codingMaxScore, 75) > 0 
+                            THEN (CAST(COALESCE(codingScore, totalScore) AS REAL) / COALESCE(codingMaxScore, 75)) * 100
+                            ELSE 0 END
+        WHERE (maxScore > 75) 
+           OR (totalScore > COALESCE(codingScore, totalScore))
+           OR (maxScore != COALESCE(codingMaxScore, 75));`;
+      db.run(normalizeSql, (normErr) => {
+        if (normErr) {
+          console.error("Score normalization failed:", normErr.message);
         }
       });
     }
@@ -91,14 +117,14 @@ const saveResult = (result) => {
     // Use immediate mode for faster writes
     db.run("PRAGMA synchronous = NORMAL");
     db.run("PRAGMA journal_mode = WAL");
-    
+
     db.run(insertSql, params, function (err) {
       if (err) {
-        if (err.message.includes('UNIQUE constraint')) {
-          reject(new Error('Duplicate submission detected'));
+        if (err.message.includes("UNIQUE constraint")) {
+          reject(new Error("Duplicate submission detected"));
         } else {
           console.error("Database error:", err.message);
-          reject(new Error('Database temporarily unavailable'));
+          reject(new Error("Database temporarily unavailable"));
         }
       } else {
         resolve({ id: this.lastID, ...result });
@@ -115,35 +141,50 @@ const CACHE_DURATION = 5000; // 5 seconds
 const getResults = () => {
   return new Promise((resolve, reject) => {
     const now = Date.now();
-    
+
     // Return cached results if still valid
-    if (resultsCache && (now - cacheTimestamp) < CACHE_DURATION) {
+    if (resultsCache && now - cacheTimestamp < CACHE_DURATION) {
       return resolve(resultsCache);
     }
-    
+
     const selectAllSql = `SELECT * FROM results ORDER BY totalScore DESC, timestamp ASC;`;
     db.all(selectAllSql, [], (err, rows) => {
       if (err) {
         console.error("Error fetching results:", err.message);
-        reject(new Error('Database temporarily unavailable'));
+        reject(new Error("Database temporarily unavailable"));
       } else {
         try {
-          const results = rows.map((row) => ({
-            ...row,
-            name: row.studentName,
-            results: JSON.parse(row.results || "{}"),
-            mcqResults: JSON.parse(row.mcqResults || "{}"),
-            submittedCode: JSON.parse(row.submittedCode || "{}"),
-          }));
-          
+          const results = rows.map((row) => {
+            // Read-time normalization to ensure UI shows 75 even before migration completes
+            const normalizedMax = row.codingMaxScore || 75;
+            const normalizedTotal = row.codingScore ?? row.totalScore;
+            const out = {
+              ...row,
+              name: row.studentName,
+              results: JSON.parse(row.results || "{}"),
+              mcqResults: JSON.parse(row.mcqResults || "{}"),
+              submittedCode: JSON.parse(row.submittedCode || "{}"),
+            };
+            if (
+              row.maxScore !== normalizedMax ||
+              row.totalScore !== normalizedTotal
+            ) {
+              out.maxScore = normalizedMax;
+              out.totalScore = normalizedTotal;
+              out.percentage =
+                normalizedMax > 0 ? (normalizedTotal / normalizedMax) * 100 : 0;
+            }
+            return out;
+          });
+
           // Update cache
           resultsCache = results;
           cacheTimestamp = now;
-          
+
           resolve(results);
         } catch (parseError) {
           console.error("Error parsing results:", parseError.message);
-          reject(new Error('Data parsing error'));
+          reject(new Error("Data parsing error"));
         }
       }
     });
@@ -209,13 +250,21 @@ const checkExistingSubmission = (rollNumber) => {
       } else {
         if (row) {
           try {
-            resolve({
+            // Normalize before returning to API consumers
+            const normalizedMax = row.codingMaxScore || 75;
+            const normalizedTotal = row.codingScore ?? row.totalScore;
+            const normalized = {
               ...row,
               name: row.studentName,
               results: JSON.parse(row.results || "{}"),
               mcqResults: JSON.parse(row.mcqResults || "{}"),
               submittedCode: JSON.parse(row.submittedCode || "{}"),
-            });
+            };
+            normalized.maxScore = normalizedMax;
+            normalized.totalScore = normalizedTotal;
+            normalized.percentage =
+              normalizedMax > 0 ? (normalizedTotal / normalizedMax) * 100 : 0;
+            resolve(normalized);
           } catch (parseError) {
             reject(parseError);
           }

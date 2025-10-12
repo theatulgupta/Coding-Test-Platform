@@ -1283,7 +1283,7 @@
       <div class="header-content">
         <div class="logo">C++ Programming Assessment</div>
         <div class="timer-section">
-          <div class="timer" id="timer">60:00</div>
+          <div class="timer" id="timer">45:00</div>
           <div class="progress-bar">
             <div class="progress-fill" id="progress"></div>
           </div>
@@ -1313,7 +1313,7 @@
             <div class="stat-label">Total Points</div>
           </div>
           <div class="stat-item">
-            <div class="stat-number">60</div>
+            <div class="stat-number">45</div>
             <div class="stat-label">Minutes</div>
           </div>
           <div class="stat-item">
@@ -1326,35 +1326,36 @@
       <!-- Question 1 -->
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title">1. Binary Search</div>
+          <div class="question-title">1. Reverse Linked List</div>
           <div class="question-meta">
             <span class="difficulty-tag easy">Easy</span>
             <div class="question-points">25 Points</div>
           </div>
         </div>
         <div class="question-tags">
-          <span class="company-tag">Google</span>
           <span class="company-tag">Microsoft</span>
-          <span class="topic-tag">Binary Search</span>
-          <span class="topic-tag">Array</span>
+          <span class="company-tag">Amazon</span>
+          <span class="topic-tag">Linked List</span>
+          <span class="topic-tag">Two-Pointer</span>
         </div>
         <div class="question-content">
           <div class="problem-section">
             <div class="section-title">Problem Statement</div>
             <div class="question-text">
-              Given a sorted (increasing) array of integers nums and an integer
-              target, implement binary search to return the index of target in
-              nums. If target does not exist in nums, return -1.
+              Reverse a singly linked list in-place and return the new head. Use
+              O(1) extra space and linear time. The linked list uses the
+              standard <code>ListNode</code> definition shown in the commented
+              starter code.
             </div>
           </div>
 
           <div class="problem-section">
             <div class="section-title">Example</div>
             <div class="example-box">
-              <strong>Input:</strong> nums = [1,3,5,7,9,12], target = 9<br />
-              <strong>Output:</strong> 4<br />
-              <strong>Explanation:</strong> The target 9 is found at index 4 in
-              the array.
+              <strong>Input:</strong> head = [1,2,3,4,5]<br />
+              <strong>Output:</strong> [5,4,3,2,1]<br />
+              <strong>Explanation:</strong> Reversing the list returns the
+              elements in opposite order.
             </div>
           </div>
 
@@ -1362,11 +1363,9 @@
             <div class="section-title">Constraints</div>
             <div class="constraints-list">
               <ul>
-                <li>1 ≤ nums.length ≤ 10<sup>4</sup></li>
-                <li>-10<sup>4</sup> ≤ nums[i], target ≤ 10<sup>4</sup></li>
-                <li>
-                  All elements in nums are unique and sorted in ascending order
-                </li>
+                <li>0 ≤ length ≤ 10<sup>5</sup></li>
+                <li>Node values fit in a 32-bit signed integer</li>
+                <li>Expect O(n) time and O(1) extra space</li>
               </ul>
             </div>
           </div>
@@ -1375,36 +1374,49 @@
             <div class="section-title">Sample Test Cases</div>
             <div class="test-cases">
               <div class="test-case">
-                <strong>Test 1:</strong> nums = [1,3,5,7,9,12], target = 9 → 4
+                <strong>Test 1:</strong> head = [] → []
               </div>
               <div class="test-case">
-                <strong>Test 2:</strong> nums = [2,4,6,8,10], target = 5 → -1
+                <strong>Test 2:</strong> head = [1] → [1]
               </div>
               <div class="test-case">
-                <strong>Test 3:</strong> nums = [0,1,2,3,4,5], target = 0 → 0
+                <strong>Test 3:</strong> head = [1,2,3] → [3,2,1]
               </div>
             </div>
           </div>
 
           <div class="code-signature">
-            int binarySearch(const vector&lt;int&gt;&amp; nums, int target);
+            ListNode* reverseList(ListNode* head);
           </div>
           <div class="code-editor">
             <div class="code-editor-header">
               <span class="code-language">C++</span>
               <div class="code-actions">
-                <button type="button" class="code-action-btn" onclick="resetCode(1); return false;">
+                <button
+                  type="button"
+                  class="code-action-btn"
+                  onclick="resetCode(1); return false;"
+                >
                   Reset
                 </button>
-                <button type="button" class="code-action-btn" onclick="formatCode(1); return false;">
+                <button
+                  type="button"
+                  class="code-action-btn"
+                  onclick="formatCode(1); return false;"
+                >
                   Format
                 </button>
               </div>
             </div>
             <textarea class="code-textarea" id="q1">
-int binarySearch(const vector<int>& nums, int target) {
-    // Implement this function
-    return -1;
+ListNode* reverseList(ListNode* head) {
+    // struct ListNode {
+    //     int val;
+    //     ListNode* next;
+    //     ListNode(int x) : val(x), next(nullptr) {}
+    // };
+    // TODO: reverse the list iteratively using O(1) extra space.
+    return head;
 }
 </textarea
             >
@@ -1428,34 +1440,36 @@ int binarySearch(const vector<int>& nums, int target) {
       <!-- Question 2 -->
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title">2. Recursion: Sum of Array</div>
+          <div class="question-title">2. Merge Two Sorted Lists</div>
           <div class="question-meta">
             <span class="difficulty-tag easy">Easy</span>
             <div class="question-points">25 Points</div>
           </div>
         </div>
         <div class="question-tags">
-          <span class="company-tag">Amazon</span>
-          <span class="company-tag">Apple</span>
-          <span class="topic-tag">Recursion</span>
-          <span class="topic-tag">Array</span>
+          <span class="company-tag">Meta</span>
+          <span class="company-tag">Google</span>
+          <span class="topic-tag">Linked List</span>
+          <span class="topic-tag">Two-Pointer</span>
         </div>
         <div class="question-content">
           <div class="problem-section">
             <div class="section-title">Problem Statement</div>
             <div class="question-text">
-              Given an array of integers nums, write a recursive function to
-              return the sum of all elements in the array. You must use
-              recursion - iterative solutions will not receive full credit.
+              Merge two sorted singly linked lists into one sorted list and
+              return its head. Reuse the existing nodes, maintaining O(1) extra
+              space. The standard <code>ListNode</code> definition is provided
+              in the starter code comment.
             </div>
           </div>
 
           <div class="problem-section">
             <div class="section-title">Example</div>
             <div class="example-box">
-              <strong>Input:</strong> nums = [1,2,3,4]<br />
-              <strong>Output:</strong> 10<br />
-              <strong>Explanation:</strong> 1 + 2 + 3 + 4 = 10
+              <strong>Input:</strong> list1 = [1,2,4], list2 = [1,3,4]<br />
+              <strong>Output:</strong> [1,1,2,3,4,4]<br />
+              <strong>Explanation:</strong> Merge by always choosing the smaller
+              head node.
             </div>
           </div>
 
@@ -1463,9 +1477,9 @@ int binarySearch(const vector<int>& nums, int target) {
             <div class="section-title">Constraints</div>
             <div class="constraints-list">
               <ul>
-                <li>0 ≤ nums.length ≤ 1000</li>
-                <li>-1000 ≤ nums[i] ≤ 1000</li>
-                <li>Must use recursive approach</li>
+                <li>0 ≤ length(list1), length(list2) ≤ 10<sup>5</sup></li>
+                <li>Values may repeat and fit in 32-bit signed integers</li>
+                <li>Expect O(n + m) time and O(1) extra space</li>
               </ul>
             </div>
           </div>
@@ -1474,34 +1488,50 @@ int binarySearch(const vector<int>& nums, int target) {
             <div class="section-title">Sample Test Cases</div>
             <div class="test-cases">
               <div class="test-case">
-                <strong>Test 1:</strong> [1,2,3,4] → 10
+                <strong>Test 1:</strong> list1 = [], list2 = [] → []
               </div>
-              <div class="test-case"><strong>Test 2:</strong> [] → 0</div>
               <div class="test-case">
-                <strong>Test 3:</strong> [100,200,300] → 600
+                <strong>Test 2:</strong> list1 = [], list2 = [0] → [0]
+              </div>
+              <div class="test-case">
+                <strong>Test 3:</strong> list1 = [2,4,6], list2 = [1,3,5] →
+                [1,2,3,4,5,6]
               </div>
             </div>
           </div>
 
           <div class="code-signature">
-            int recursiveArraySum(const vector&lt;int&gt;&amp; nums);
+            ListNode* mergeTwoLists(ListNode* list1, ListNode* list2);
           </div>
           <div class="code-editor">
             <div class="code-editor-header">
               <span class="code-language">C++</span>
               <div class="code-actions">
-                <button type="button" class="code-action-btn" onclick="resetCode(2); return false;">
+                <button
+                  type="button"
+                  class="code-action-btn"
+                  onclick="resetCode(2); return false;"
+                >
                   Reset
                 </button>
-                <button type="button" class="code-action-btn" onclick="formatCode(2); return false;">
+                <button
+                  type="button"
+                  class="code-action-btn"
+                  onclick="formatCode(2); return false;"
+                >
                   Format
                 </button>
               </div>
             </div>
             <textarea class="code-textarea" id="q2">
-int recursiveArraySum(const vector<int>& nums) {
-    // Implement this function using recursion
-    return 0;
+ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
+    // struct ListNode {
+    //     int val;
+    //     ListNode* next;
+    //     ListNode(int x) : val(x), next(nullptr) {}
+    // };
+    // TODO: merge both lists in non-decreasing order using O(1) extra space.
+    return nullptr;
 }</textarea
             >
           </div>
@@ -1524,34 +1554,37 @@ int recursiveArraySum(const vector<int>& nums) {
       <!-- Question 3 -->
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title">3. Two Pointers: Pair with Given Sum</div>
+          <div class="question-title">3. Remove Nth Node From End</div>
           <div class="question-meta">
             <span class="difficulty-tag medium">Medium</span>
             <div class="question-points">25 Points</div>
           </div>
         </div>
         <div class="question-tags">
-          <span class="company-tag">Facebook</span>
-          <span class="company-tag">Tesla</span>
-          <span class="topic-tag">Array</span>
-          <span class="topic-tag">Two Pointers</span>
+          <span class="company-tag">Apple</span>
+          <span class="company-tag">Bloomberg</span>
+          <span class="topic-tag">Linked List</span>
+          <span class="topic-tag">Two-Pointer</span>
         </div>
         <div class="question-content">
           <div class="problem-section">
             <div class="section-title">Problem Statement</div>
             <div class="question-text">
-              Given a sorted array of integers nums and an integer target,
-              return a pair of indices (0-based) of two numbers whose sum equals
-              target. If such a pair does not exist, return an empty vector.
+              Given the head of a singly linked list, remove the nth node from
+              the end of the list and return its head. Solve it in one pass
+              using a two-pointer technique with O(1) extra space. The
+              <code>ListNode</code> definition is provided in the starter code
+              comment.
             </div>
           </div>
 
           <div class="problem-section">
             <div class="section-title">Example</div>
             <div class="example-box">
-              <strong>Input:</strong> nums = [1,2,4,7,11], target = 13<br />
-              <strong>Output:</strong> [1,4]<br />
-              <strong>Explanation:</strong> nums[1] + nums[4] = 2 + 11 = 13
+              <strong>Input:</strong> head = [1,2,3,4,5], n = 2<br />
+              <strong>Output:</strong> [1,2,3,5]<br />
+              <strong>Explanation:</strong> Removing the 2nd node from the end
+              eliminates value 4.
             </div>
           </div>
 
@@ -1559,10 +1592,9 @@ int recursiveArraySum(const vector<int>& nums) {
             <div class="section-title">Constraints</div>
             <div class="constraints-list">
               <ul>
-                <li>2 ≤ nums.length ≤ 3 × 10<sup>4</sup></li>
-                <li>-1000 ≤ nums[i] ≤ 1000</li>
-                <li>-1000 ≤ target ≤ 1000</li>
-                <li>Array is sorted in ascending order</li>
+                <li>1 ≤ length ≤ 10<sup>5</sup></li>
+                <li>1 ≤ n ≤ length</li>
+                <li>Expect O(n) time and O(1) extra space</li>
               </ul>
             </div>
           </div>
@@ -1571,39 +1603,49 @@ int recursiveArraySum(const vector<int>& nums) {
             <div class="section-title">Sample Test Cases</div>
             <div class="test-cases">
               <div class="test-case">
-                <strong>Test 1:</strong> nums = [1,2,4,7,11], target = 13 →
-                [1,4]
+                <strong>Test 1:</strong> head = [1], n = 1 → []
               </div>
               <div class="test-case">
-                <strong>Test 2:</strong> nums = [1,2,3,4], target = 8 → []
+                <strong>Test 2:</strong> head = [1,2], n = 2 → [2]
               </div>
               <div class="test-case">
-                <strong>Test 3:</strong> nums = [-2,0,1,3,5], target = 3 → [0,4]
+                <strong>Test 3:</strong> head = [1,2,3,4,5], n = 2 → [1,2,3,5]
               </div>
             </div>
           </div>
 
           <div class="code-signature">
-            vector&lt;int&gt; twoSumIndices(const vector&lt;int&gt;&amp; nums,
-            int target);
+            ListNode* removeNthFromEnd(ListNode* head, int n);
           </div>
           <div class="code-editor">
             <div class="code-editor-header">
               <span class="code-language">C++</span>
               <div class="code-actions">
-                <button type="button" class="code-action-btn" onclick="resetCode(3); return false;">
+                <button
+                  type="button"
+                  class="code-action-btn"
+                  onclick="resetCode(3); return false;"
+                >
                   Reset
                 </button>
-                <button type="button" class="code-action-btn" onclick="formatCode(3); return false;">
+                <button
+                  type="button"
+                  class="code-action-btn"
+                  onclick="formatCode(3); return false;"
+                >
                   Format
                 </button>
               </div>
             </div>
             <textarea class="code-textarea" id="q3">
-vector<int> twoSumIndices(const vector<int>& nums, int target) {
-    // Implement this function using two pointers
-    vector<int> result;
-    return result;
+ListNode* removeNthFromEnd(ListNode* head, int n) {
+    // struct ListNode {
+    //     int val;
+    //     ListNode* next;
+    //     ListNode(int x) : val(x), next(nullptr) {}
+    // };
+    // TODO: remove the nth node from the end in a single pass.
+    return head;
 }</textarea
             >
           </div>
@@ -1632,11 +1674,11 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
         </p>
         <div class="submit-stats">
           <div class="stat-item">
-            <span class="stat-number" id="completedCount">0</span>
+            <span class="stat-number" id="submitCompletedCount">0</span>
             <span class="stat-label">Completed</span>
           </div>
           <div class="stat-item">
-            <span class="stat-number" id="timeRemaining">60:00</span>
+            <span class="stat-number" id="timeRemaining">45:00</span>
             <span class="stat-label">Time Left</span>
           </div>
           <div class="stat-item">
@@ -1700,14 +1742,14 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
 
       let studentName = "";
       let answers = {};
-      let timeLeft = 60 * 60;
+      let timeLeft = 45 * 60;
       let timer;
       let isDeveloper = false; // Developer mode for testing
 
       const defaultTemplates = {
-        1: `int binarySearch(const vector<int>& nums, int target) {\n    // Implement this function\n    return -1;\n}`,
-        2: `int recursiveArraySum(const vector<int>& nums) {\n    // Implement this function using recursion\n    return 0;\n}`,
-        3: `vector<int> twoSumIndices(const vector<int>& nums, int target) {\n    // Implement this function using two pointers\n    vector<int> result;\n    return result;\n}`,
+        1: `ListNode* reverseList(ListNode* head) {\n    // struct ListNode {\n    //     int val;\n    //     ListNode* next;\n    //     ListNode(int x) : val(x), next(nullptr) {}\n    // };\n    // TODO: reverse the list iteratively using O(1) extra space.\n    return head;\n}`,
+        2: `ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {\n    // struct ListNode {\n    //     int val;\n    //     ListNode* next;\n    //     ListNode(int x) : val(x), next(nullptr) {}\n    // };\n    // TODO: merge both lists in non-decreasing order using O(1) extra space.\n    return nullptr;\n}`,
+        3: `ListNode* removeNthFromEnd(ListNode* head, int n) {\n    // struct ListNode {\n    //     int val;\n    //     ListNode* next;\n    //     ListNode(int x) : val(x), next(nullptr) {}\n    // };\n    // TODO: remove the nth node from the end in a single pass.\n    return head;\n}`,
       };
 
       // Richa's Special Features - Optimized
@@ -1949,12 +1991,28 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
         };
 
         toast.innerHTML = `
-                <div class="toast-header">
-                    <span>${icons[type]}</span>
-                    <span>${title}</span>
-                </div>
-                <div class="toast-body">${message}</div>
-            `;
+                    <div
+                      class="
+                        toast-header
+                      "
+
+
+
+
+                    >
+                        <span>${icons[type]}</span>
+                        <span>${title}</span>
+                    </div>
+                    <div
+                      class="
+                        toast-body
+                      "
+
+
+
+
+                    >${message}</div>
+                `;
 
         document.body.appendChild(toast);
 
@@ -2056,8 +2114,34 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
               resumeExamState();
             }
 
-            startTimer();
-            initializeExamSecurity();
+            // Request a signed start token from the server
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000);
+            fetch("/api/start-exam", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ rollNumber: window.studentRollNumber }),
+              signal: controller.signal,
+            })
+              .then((resp) => {
+                clearTimeout(timeoutId);
+                if (!resp.ok) throw new Error(`Server error: ${resp.status}`);
+                return resp.json();
+              })
+              .then((data) => {
+                window.examStartToken = data.token;
+                window.examIssuedAt = data.issuedAt;
+                startTimer();
+                initializeExamSecurity();
+              })
+              .catch((err) => {
+                showToast(
+                  "error",
+                  "Start Failed",
+                  "Could not start exam. Please try again."
+                );
+                console.error("/api/start-exam failed:", err.message);
+              });
           }, 800);
         });
 
@@ -2145,22 +2229,62 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
             : "0";
 
         overlay.innerHTML = `
-                <div class="success-content">
-                    <div class="success-icon">🚫</div>
-                    <h1 class="success-title">Already Submitted</h1>
-                    <p class="success-message">You have already completed this exam and cannot retake it.</p>
-                    <div class="success-details">
-                        <h3 style="margin-bottom: 1rem;">Your Previous Results</h3>
-                        <p><strong>Score:</strong> ${
-                          submission.totalScore || 0
-                        }/${submission.maxScore || 75} (${percentage}%)</p>
-                        <p><strong>Submitted:</strong> ${new Date(
-                          submission.timestamp
-                        ).toLocaleString()}</p>
+                    <div
+                      class="
+                        success-content
+                      "
+
+
+
+
+                    >
+                        <div
+                          class="
+                            success-icon
+                          "
+
+
+
+
+                        >🚫</div>
+                        <h1
+                          class="
+                            success-title
+                          "
+
+
+
+
+                        >Already Submitted</h1>
+                        <p
+                          class="
+                            success-message
+                          "
+
+
+
+
+                        >You have already completed this exam and cannot retake it.</p>
+                        <div
+                          class="
+                            success-details
+                          "
+
+
+
+
+                        >
+                            <h3 style="margin-bottom: 1rem;">Your Previous Results</h3>
+                            <p><strong>Score:</strong> ${
+                              submission.totalScore || 0
+                            }/${submission.maxScore || 75} (${percentage}%)</p>
+                            <p><strong>Submitted:</strong> ${new Date(
+                              submission.timestamp
+                            ).toLocaleString()}</p>
+                        </div>
+                        <p style="opacity: 0.8; margin-top: 1rem;">This window will close automatically in 5 seconds...</p>
                     </div>
-                    <p style="opacity: 0.8; margin-top: 1rem;">This window will close automatically in 5 seconds...</p>
-                </div>
-            `;
+                `;
 
         document.body.appendChild(overlay);
 
@@ -2407,7 +2531,7 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
       }
 
       function startTimer() {
-        console.log("⏰ Timer started: 60 minutes");
+        console.log("⏰ Timer started: 45 minutes");
         timer = setInterval(() => {
           timeLeft--;
           updateTimerDisplay();
@@ -2470,16 +2594,8 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
         updateCompletedCount();
       }
 
-      function updateCompletedCount() {
-        const completedCount = Object.keys(answers).length;
-        const completedEl = document.getElementById("completedCount");
-        if (completedEl) {
-          completedEl.textContent = completedCount;
-        }
-      }
-
       function updateProgress() {
-        const totalTime = 60 * 60;
+        const totalTime = 45 * 60;
         const elapsed = totalTime - timeLeft;
         const percentage = (elapsed / totalTime) * 100;
         document.getElementById("progress").style.width = percentage + "%";
@@ -2509,6 +2625,12 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
           }
         }
         document.getElementById("completedCount").textContent = completed;
+        const submitCompletedEl = document.getElementById(
+          "submitCompletedCount"
+        );
+        if (submitCompletedEl) {
+          submitCompletedEl.textContent = completed;
+        }
       }
 
       function saveAnswer(qNum) {
@@ -2737,7 +2859,7 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
               if (
                 examState.timeLeft &&
                 examState.timeLeft > 0 &&
-                examState.timeLeft <= 3600
+                examState.timeLeft <= 2700
               ) {
                 timeLeft = examState.timeLeft;
               }
@@ -2845,7 +2967,10 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
             // Handle empty lines - preserve single empty lines
             if (line === "") {
               // Only add empty line if previous line wasn't empty
-              if (formatted.length > 0 && formatted[formatted.length - 1] !== "") {
+              if (
+                formatted.length > 0 &&
+                formatted[formatted.length - 1] !== ""
+              ) {
                 formatted.push("");
               }
               continue;
@@ -2886,7 +3011,7 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
           // Clean up excessive blank lines
           let result = formatted.join("\n");
           result = result.replace(/\n\s*\n\s*\n+/g, "\n\n");
-          
+
           return result;
         } catch (error) {
           console.error("Error in formatCppCode:", error);
@@ -2902,19 +3027,22 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
 
         try {
           // Variable declarations with proper spacing
-          line = line.replace(/\b(int|string|vector|bool|char|double|float)\s+/g, "$1 ");
-          
+          line = line.replace(
+            /\b(int|string|vector|bool|char|double|float)\s+/g,
+            "$1 "
+          );
+
           // Control flow keywords with space before parentheses
           line = line.replace(/\b(if|for|while|switch)\s*\(/g, "$1 (");
-          
+
           // Function calls - no space before parentheses for function names
           line = line.replace(/\b(\w+)\s*\(/g, (match, funcName) => {
             // Keywords that should have space
-            const keywords = ['if', 'for', 'while', 'switch', 'catch'];
+            const keywords = ["if", "for", "while", "switch", "catch"];
             if (keywords.includes(funcName)) {
-              return funcName + ' (';
+              return funcName + " (";
             }
-            return funcName + '(';
+            return funcName + "(";
           });
 
           // Assignment operators with spaces
@@ -3072,12 +3200,12 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
 
         if (results.error) {
           outputDiv.innerHTML = `
-                    <div class="output-header">
-                        <span style="color: #ef4444;">❌</span>
-                        <span>Compilation Error</span>
-                    </div>
-                    <pre style="color: #ef4444; white-space: pre-wrap;">${results.error}</pre>
-                `;
+                <div class="output-header">
+                  <span style="color: #ef4444;">❌</span>
+                  <span>Compilation Error</span>
+                </div>
+                <pre style="color: #ef4444; white-space: pre-wrap;">${results.error}</pre>
+              `;
           return;
         }
 
@@ -3087,43 +3215,39 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
 
         if (results.tests && results.tests.length > 0) {
           results.tests.forEach((test, index) => {
-            const passed = test.passed;
+            const passed = !!test.passed;
             if (passed) passedCount++;
             allPassed = allPassed && passed;
 
             html += `
-                        <div class="test-result ${
-                          passed ? "test-pass" : "test-fail"
-                        }">
-                            <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 0.5rem;">
-                                <span>${passed ? "✅" : "❌"} Test Case ${
+                  <div class="test-result ${
+                    passed ? "test-pass" : "test-fail"
+                  }">
+                    <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 0.5rem;">
+                      <span>${passed ? "✅" : "❌"} Test Case ${
               index + 1
             }</span>
-                                <span>${test.points}/${
-              test.points || 10
-            } pts</span>
-                            </div>
-                            <div style="font-size: 0.8rem; opacity: 0.9;">
-                                <strong>Input:</strong> <code>${
-                                  test.input || "Hidden"
-                                }</code><br>
-                                <strong>Expected:</strong> <code>${
-                                  test.expected
-                                }</code><br>
-                                <strong>Your Output:</strong> <code>${
-                                  test.actual
-                                }</code>
-                            </div>
-                        </div>
-                    `;
+                      <span>${test.points ?? 10}/${test.points ?? 10} pts</span>
+                    </div>
+                    <div style="font-size: 0.8rem; opacity: 0.9;">
+                      <strong>Input:</strong> <code>${
+                        test.input ?? "Hidden"
+                      }</code><br>
+                      <strong>Expected:</strong> <code>${
+                        test.expected
+                      }</code><br>
+                      <strong>Your Output:</strong> <code>${test.actual}</code>
+                    </div>
+                  </div>
+                `;
           });
 
           const totalScore = results.tests.reduce(
-            (sum, test) => sum + (test.passed ? test.points : 0),
+            (sum, test) => sum + (test.passed ? test.points ?? 10 : 0),
             0
           );
           const maxScore = results.tests.reduce(
-            (sum, test) => sum + test.points,
+            (sum, test) => sum + (test.points ?? 10),
             0
           );
 
@@ -3136,18 +3260,18 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
 
           html =
             `
-                    <div class="output-header">
-                        <span>${summaryIcon}</span>
-                        <span>${summaryText}</span>
-                    </div>
-                    <div class="test-summary">
-                        <div style="font-weight: 600; margin-bottom: 0.5rem;">Score: ${totalScore}/${maxScore} points</div>
-                        <div style="font-size: 0.875rem; opacity: 0.8;">Accuracy: ${
-                          maxScore > 0
-                            ? Math.round((totalScore / maxScore) * 100)
-                            : 0
-                        }%</div>
-                    </div>
+                  <div class="output-header">
+                    <span>${summaryIcon}</span>
+                    <span>${summaryText}</span>
+                  </div>
+                  <div class="test-summary">
+                    <div style="font-weight: 600; margin-bottom: 0.5rem;">Score: ${totalScore}/${maxScore} points</div>
+                    <div style="font-size: 0.875rem; opacity: 0.8;">Accuracy: ${
+                      maxScore > 0
+                        ? Math.round((totalScore / maxScore) * 100)
+                        : 0
+                    }%</div>
+                  </div>
                 ` + html;
         }
 
@@ -3165,8 +3289,15 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
 
         examSecurityActive = false;
         submitBtn.disabled = true;
-        submitBtn.innerHTML =
-          '<span class="loading-spinner"></span>Submitting...';
+        submitBtn.innerHTML = `
+              <span
+                class="
+                  loading-spinner
+                "
+
+
+              ></span>Submitting...
+            `;
 
         for (let i = 1; i <= 3; i++) {
           answers[i] = document.getElementById("q" + i).value.trim();
@@ -3179,6 +3310,7 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
           mcqAnswers: {},
           timestamp: new Date().toISOString(),
           tabSwitchCount: tabSwitchCount,
+          startToken: window.examStartToken || null,
         };
 
         const controller = new AbortController();
@@ -3275,24 +3407,70 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
         // Special celebration for Richa
         if (window.studentRollNumber === "25MCSS02") {
           overlay.innerHTML = `
-                    <div class="success-content">
-                        <div class="success-icon">🎉</div>
-                        <h1 class="success-title">Excellent Work, Richa!</h1>
-                        <p class="success-message">You've completed your exam successfully! 🌟</p>
-                        <div class="success-details">
-                            <h3 style="margin-bottom: 1rem;">Your Results</h3>
-                            <p><strong>Score:</strong> ${
-                              data.totalScore || 0
-                            }/${data.maxScore || 75} (${percentage}%)</p>
-                            <p><strong>Submitted:</strong> ${new Date().toLocaleString()}</p>
+                        <div
+                          class="
+                            success-content
+                          "
+
+
+
+
+                        >
+                            <div
+                              class="
+                                success-icon
+                              "
+
+
+
+
+                            >🎉</div>
+                            <h1
+                              class="
+                                success-title
+                              "
+
+
+
+
+                            >Excellent Work, Richa!</h1>
+                            <p
+                              class="
+                                success-message
+                              "
+
+
+
+
+                            >You've completed your exam successfully! 🌟</p>
+                            <div
+                              class="
+                                success-details
+                              "
+
+
+
+
+                            >
+                                <h3 style="margin-bottom: 1rem;">Your Results</h3>
+                                <p><strong>Score:</strong> ${
+                                  data.totalScore || 0
+                                }/${data.maxScore || 75} (${percentage}%)</p>
+                                <p><strong>Submitted:</strong> ${new Date().toLocaleString()}</p>
+                            </div>
+                            <p style="opacity: 0.8; margin-top: 1rem;">This window will close automatically in 5 seconds...</p>
                         </div>
-                        <p style="opacity: 0.8; margin-top: 1rem;">This window will close automatically in 5 seconds...</p>
-                    </div>
-                    ${Array.from(
-                      { length: 9 },
-                      (_, i) => '<div class="confetti"></div>'
-                    ).join("")}
-                `;
+                        ${Array.from(
+                          { length: 9 },
+                          () => `<div
+                            class="
+                              confetti
+                            "
+
+
+                          ></div>`
+                        ).join("")}
+                    `;
 
           createFloatingEmojis(["🎉", "✨", "💖"]);
 
@@ -3302,24 +3480,70 @@ vector<int> twoSumIndices(const vector<int>& nums, int target) {
           }, 5000);
         } else {
           overlay.innerHTML = `
-                    <div class="success-content">
-                        <div class="success-icon">🎉</div>
-                        <h1 class="success-title">Exam Submitted!</h1>
-                        <p class="success-message">Congratulations! Your assessment has been submitted successfully.</p>
-                        <div class="success-details">
-                            <h3 style="margin-bottom: 1rem;">Your Results</h3>
-                            <p><strong>Score:</strong> ${
-                              data.totalScore || 0
-                            }/${data.maxScore || 75} (${percentage}%)</p>
-                            <p><strong>Submitted:</strong> ${new Date().toLocaleString()}</p>
+                        <div
+                          class="
+                            success-content
+                          "
+
+
+
+
+                        >
+                            <div
+                              class="
+                                success-icon
+                              "
+
+
+
+
+                            >🎉</div>
+                            <h1
+                              class="
+                                success-title
+                              "
+
+
+
+
+                            >Exam Submitted!</h1>
+                            <p
+                              class="
+                                success-message
+                              "
+
+
+
+
+                            >Congratulations! Your assessment has been submitted successfully.</p>
+                            <div
+                              class="
+                                success-details
+                              "
+
+
+
+
+                            >
+                                <h3 style="margin-bottom: 1rem;">Your Results</h3>
+                                <p><strong>Score:</strong> ${
+                                  data.totalScore || 0
+                                }/${data.maxScore || 75} (${percentage}%)</p>
+                                <p><strong>Submitted:</strong> ${new Date().toLocaleString()}</p>
+                            </div>
+                            <p style="opacity: 0.8; margin-top: 1rem;">This window will close automatically in 5 seconds...</p>
                         </div>
-                        <p style="opacity: 0.8; margin-top: 1rem;">This window will close automatically in 5 seconds...</p>
-                    </div>
-                    ${Array.from(
-                      { length: 9 },
-                      (_, i) => '<div class="confetti"></div>'
-                    ).join("")}
-                `;
+                        ${Array.from(
+                          { length: 9 },
+                          () => `<div
+                            class="
+                              confetti
+                            "
+
+
+                          ></div>`
+                        ).join("")}
+                    `;
 
           setTimeout(() => {
             window.close();
