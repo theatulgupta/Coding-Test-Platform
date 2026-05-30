@@ -1283,7 +1283,7 @@
       <div class="header-content">
         <div class="logo">C++ Programming Assessment</div>
         <div class="timer-section">
-          <div class="timer" id="timer">45:00</div>
+          <div class="timer" id="timer">60:00</div>
           <div class="progress-bar">
             <div class="progress-fill" id="progress"></div>
           </div>
@@ -1313,7 +1313,7 @@
             <div class="stat-label">Total Points</div>
           </div>
           <div class="stat-item">
-            <div class="stat-number">45</div>
+            <div class="stat-number">60</div>
             <div class="stat-label">Minutes</div>
           </div>
           <div class="stat-item">
@@ -1678,7 +1678,7 @@ ListNode* removeNthFromEnd(ListNode* head, int n) {
             <span class="stat-label">Completed</span>
           </div>
           <div class="stat-item">
-            <span class="stat-number" id="timeRemaining">45:00</span>
+            <span class="stat-number" id="timeRemaining">60:00</span>
             <span class="stat-label">Time Left</span>
           </div>
           <div class="stat-item">
@@ -1742,7 +1742,7 @@ ListNode* removeNthFromEnd(ListNode* head, int n) {
 
       let studentName = "";
       let answers = {};
-      let timeLeft = 45 * 60;
+      let timeLeft = 60 * 60;
       let timer;
       let isDeveloper = false; // Developer mode for testing
 
@@ -2530,8 +2530,36 @@ ListNode* removeNthFromEnd(ListNode* head, int n) {
         }
       }
 
+      function sendHeartbeat() {
+        if (!window.studentRollNumber || !examSecurityActive) return;
+
+        fetch("/api/heartbeat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rollNumber: window.studentRollNumber }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              console.log(
+                `💓 Heartbeat sent - Active students: ${data.activeCount}`
+              );
+            }
+          })
+          .catch((error) => {
+            console.warn("Heartbeat failed:", error.message);
+          });
+      }
+
       function startTimer() {
-        console.log("⏰ Timer started: 45 minutes");
+        console.log("⏰ Timer started: 60 minutes");
+
+        // Start heartbeat interval (send every 10 seconds)
+        const heartbeatInterval = setInterval(() => {
+          sendHeartbeat();
+        }, 10000); // Send initial heartbeat
+        sendHeartbeat();
+
         timer = setInterval(() => {
           timeLeft--;
           updateTimerDisplay();
@@ -2569,6 +2597,7 @@ ListNode* removeNthFromEnd(ListNode* head, int n) {
 
           if (timeLeft <= 0) {
             clearInterval(timer);
+            clearInterval(heartbeatInterval);
             examSecurityActive = false;
             console.log("⏰ Time expired - auto-submitting");
             showToast("error", "Time Up!", "Auto-submitting exam now...");
@@ -2595,7 +2624,7 @@ ListNode* removeNthFromEnd(ListNode* head, int n) {
       }
 
       function updateProgress() {
-        const totalTime = 45 * 60;
+        const totalTime = 60 * 60;
         const elapsed = totalTime - timeLeft;
         const percentage = (elapsed / totalTime) * 100;
         document.getElementById("progress").style.width = percentage + "%";

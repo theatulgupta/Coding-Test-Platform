@@ -75,7 +75,7 @@ const maybeSubmissionLimiter = DISABLE_SUBMISSION_LIMIT
 
 // --- Exam Time Enforcement Config ---
 const EXAM_DURATION_MINUTES = parseInt(
-  process.env.EXAM_DURATION_MINUTES || "45",
+  process.env.EXAM_DURATION_MINUTES || "60",
   10
 );
 const EXAM_DURATION_MS = EXAM_DURATION_MINUTES * 60 * 1000;
@@ -153,6 +153,28 @@ let compilerPool;
 if (!cluster.isMaster || process.env.NODE_ENV !== "production") {
   compilerPool = new CompilerPool();
 }
+
+// Active Sessions Tracking
+const activeSessions = new Map(); // rollNumber -> { name, startTime, lastHeartbeat }
+
+// Clean up stale sessions (no heartbeat for 30 seconds)
+setInterval(() => {
+  const now = Date.now();
+  const staleThreshold = 30000; // 30 seconds
+  let removedCount = 0;
+
+  for (const [rollNumber, session] of activeSessions.entries()) {
+    if (now - session.lastHeartbeat > staleThreshold) {
+      activeSessions.delete(rollNumber);
+      removedCount++;
+      console.log(`🔴 Session expired: ${rollNumber} - ${session.name}`);
+    }
+  }
+
+  if (removedCount > 0) {
+    console.log(`📊 Active students: ${activeSessions.size}`);
+  }
+}, 10000); // Check every 10 seconds
 
 app.use(limiter);
 app.use(express.json({ limit: "5mb" }));
@@ -283,6 +305,18 @@ app.post("/api/start-exam", async (req, res) => {
     const issuedAt = Date.now();
     const payload = { rollNumber, iat: issuedAt };
     const token = signStartToken(payload);
+
+    // Register active session
+    const studentName = STUDENT_DATABASE[rollNumber] || "Unknown";
+    activeSessions.set(rollNumber, {
+      name: studentName,
+      startTime: issuedAt,
+      lastHeartbeat: issuedAt,
+    });
+
+    console.log(`🟢 Student started exam: ${rollNumber} - ${studentName}`);
+    console.log(`📊 Active students: ${activeSessions.size}`);
+
     return res
       .status(201)
       .json({ token, issuedAt, expiresInMs: EXAM_DURATION_MS });
@@ -386,12 +420,10 @@ app.post("/api/submit", maybeSubmissionLimiter, async (req, res) => {
         }
         const age = Date.now() - (payload.iat || 0);
         if (age < 0 || age > EXAM_DURATION_MS) {
-          return res
-            .status(403)
-            .json({
-              error: "Time limit exceeded",
-              details: `Exam duration (${EXAM_DURATION_MINUTES} min) has passed`,
-            });
+          return res.status(403).json({
+            error: "Time limit exceeded",
+            details: `Exam duration (${EXAM_DURATION_MINUTES} min) has passed`,
+          });
         }
       } catch (tokenErr) {
         return res
@@ -451,6 +483,13 @@ app.post("/api/submit", maybeSubmissionLimiter, async (req, res) => {
 
     const savedResult = await db.saveResult(finalResult);
 
+    // Remove from active sessions
+    if (activeSessions.has(rollNumber)) {
+      activeSessions.delete(rollNumber);
+      console.log(`🔴 Student completed exam: ${rollNumber} - ${name}`);
+      console.log(`📊 Active students: ${activeSessions.size}`);
+    }
+
     // Log performance metrics
     const processingTime = Date.now() - startTime;
     console.log(
@@ -497,6 +536,41 @@ app.get("/api/results", async (req, res) => {
       .status(500)
       .json({ error: "Failed to load results", details: error.message });
   }
+});
+
+// Heartbeat endpoint to track active sessions
+app.post("/api/heartbeat", (req, res) => {
+  const { rollNumber } = req.body;
+
+  if (!rollNumber) {
+    return res.status(400).json({ error: "Roll number required" });
+  }
+
+  const session = activeSessions.get(rollNumber);
+  if (session) {
+    session.lastHeartbeat = Date.now();
+    res.json({ success: true, activeCount: activeSessions.size });
+  } else {
+    res.json({ success: false, message: "Session not found" });
+  }
+});
+
+// Get active sessions (for admin)
+app.get("/api/active-sessions", (req, res) => {
+  const sessions = Array.from(activeSessions.entries()).map(
+    ([rollNumber, data]) => ({
+      rollNumber,
+      name: data.name,
+      startTime: data.startTime,
+      duration: Math.floor((Date.now() - data.startTime) / 1000), // seconds
+      lastHeartbeat: data.lastHeartbeat,
+    })
+  );
+
+  res.json({
+    count: sessions.length,
+    sessions: sessions.sort((a, b) => a.rollNumber.localeCompare(b.rollNumber)),
+  });
 });
 
 // Check if student already submitted
